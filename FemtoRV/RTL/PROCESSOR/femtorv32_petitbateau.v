@@ -101,6 +101,7 @@ module FemtoRV32(
    wire isJALR    =  (instr[6:2] == 5'b11001); // rd <- PC+4; PC<-rs1+Iimm
    wire isJAL     =  (instr[6:2] == 5'b11011); // rd <- PC+4; PC<-PC+Jimm
    wire isSYSTEM  =  (instr[6:2] == 5'b11100); // rd <- CSR <- rs1/uimm5
+   wire isFENCE   =  (instr[6:2] == 5'b00011); // does nothing, rd is ignored
    wire isFPU     =  (instr[6:5] == 2'b10);    // all FPU instr except FLW/FSW
    
    wire isALU = isALUimm | isALUreg;
@@ -557,7 +558,7 @@ module FemtoRV32(
    // combinatorially from state and other signals.
 
    // register write-back enable.
-   wire writeBack = ~(isBranch | isStore ) & !fpuBusy & (
+   wire writeBack = ~(isBranch | isStore | isFENCE) & !fpuBusy & (
             state[EXECUTE_bit] | 
 	    state[WAIT_ALU_OR_MEM_bit] | 
             state[WAIT_ALU_OR_MEM_SKIP_bit]
